@@ -1,3 +1,24 @@
+# Schermo TV
+
+Ricevitore AirPlay per Fire TV Stick: mostra sulla TV lo schermo di Mac, iPad e iPhone.
+
+Versione modificata di [android-airplay-server](https://github.com/jqssun/android-airplay-server) (GPL-3.0). Modifiche principali (2026-10-31):
+
+- nome e `applicationId` propri, build solo `armeabi-v7a`;
+- ritorno all'app precedente quando l'ultimo mittente si disconnette;
+- l'app si apre solo se il mittente resta connesso per 1,5 secondi;
+- verifica dell'hash del download di OpenSSL;
+- comando `tools/stick/stick` per controllare la stick da Mac via ADB.
+
+```bash
+./gradlew testDebugUnitTest assembleDebug
+tools/stick/stick install
+```
+
+Serve un JDK 21 nativo (`JAVA_HOME`) e un percorso del progetto senza spazi.
+
+---
+
 # AirPlay Receiver for Android
 
 [![Stars](https://img.shields.io/github/stars/jqssun/android-airplay-server)](https://github.com/jqssun/android-airplay-server)

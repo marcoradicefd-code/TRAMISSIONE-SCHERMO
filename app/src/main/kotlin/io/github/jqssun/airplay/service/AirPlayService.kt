@@ -172,6 +172,8 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     lateinit var dacpPlayer: DacpPlayer
         private set
     private val _mainHandler = Handler(Looper.getMainLooper())
+    // a brief probe of the port must not take over the TV
+    private val _launchIfStillConnected = Runnable { if (_connectionCount.value > 0) launchMainActivity() }
     @Volatile private var _coverArtBytes: ByteArray? = null
     private var mediaSession: MediaSessionCompat? = null
     private var mediaReceiver: BroadcastReceiver? = null
@@ -797,7 +799,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         val firstConnection = _connectionCount.value == 0
         _connectionCount.value++
         log("Sender connected (${_connectionCount.value})")
-        if (firstConnection && shouldLaunchOnConnect()) launchMainActivity()
+        if (firstConnection && shouldLaunchOnConnect()) {
+            _mainHandler.removeCallbacks(_launchIfStillConnected)
+            _mainHandler.postDelayed(_launchIfStillConnected, LAUNCH_DELAY_MS)
+        }
     }
 
     override fun onConnectionDestroy() {
@@ -1183,6 +1188,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         private const val CLIENT_VOL_TIMEOUT_MS = 800L
         private const val CHANNEL_ID = "airplay_service"
         private const val NOTIFICATION_ID = 1
+        private const val LAUNCH_DELAY_MS = 1_500L
         const val ACTION_PLAY_PAUSE = "io.github.jqssun.airplay.PLAY_PAUSE"
         const val ACTION_NEXT = "io.github.jqssun.airplay.NEXT"
         const val ACTION_PREV = "io.github.jqssun.airplay.PREV"

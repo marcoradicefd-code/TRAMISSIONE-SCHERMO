@@ -32,6 +32,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
+private const val SESSION_END_GRACE_MS = 4_000L
+
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
@@ -91,6 +93,15 @@ class MainActivity : ComponentActivity() {
                 }.collect { on ->
                     if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+            }
+        }
+
+        // hand the TV back to whatever was on screen before the sender connected
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.connectionCount.sessionEnds(SESSION_END_GRACE_MS).collect {
+                    if (viewModel.pref(Prefs.RETURN_AFTER_SESSION).value) moveTaskToBack(true)
                 }
             }
         }
